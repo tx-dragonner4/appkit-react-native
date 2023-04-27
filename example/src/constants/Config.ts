@@ -1,4 +1,4 @@
-export const providerParams = {
+export const providerMetadata = {
   name: 'React Native V2 dApp',
   description: 'RN dApp by WalletConnect',
   url: 'https://walletconnect.com/',
@@ -15,7 +15,7 @@ export const sessionParams = {
         'personal_sign',
         'eth_signTypedData',
       ],
-      chains: ['eip155:5'],
+      chains: ['eip155:1'],
       events: ['chainChanged', 'accountsChanged'],
       rpcMap: {},
     },
