@@ -16,7 +16,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export type ButtonProps = NativeProps & {
   size?: Exclude<SizeType, 'lg' | 'xs' | 'xxs'>;
-  variant?: ButtonType;
+  variant?: Exclude<ButtonType, 'shade'>;
   disabled?: boolean;
   iconLeft?: string;
   iconRight?: string;
