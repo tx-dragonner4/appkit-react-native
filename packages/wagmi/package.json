@@ -6,7 +6,7 @@
   "module": "lib/module/index.js",
   "source": "src/index.tsx",
   "scripts": {
-    "build": "./scripts/bump-version.sh && bob build",
+    "build": "bob build",
     "clean": "rm -rf lib",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx"
   },
