@@ -6,7 +6,7 @@
   "module": "lib/module/index.js",
   "source": "src/index.tsx",
   "scripts": {
-    "build": "./scripts/bump-version.sh && bob build",
+    "build": "bob build",
     "clean": "rm -rf lib",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx"
   },
@@ -38,7 +38,8 @@
     "access": "public"
   },
   "dependencies": {
-    "@web3modal/scaffold-react-native": "1.0.1"
+    "@web3modal/scaffold-react-native": "1.0.1",
+    "@web3modal/scaffold-utils-react-native": "1.0.2-canary.7"
   },
   "peerDependencies": {
     "@react-native-async-storage/async-storage": ">=1.17.0",
