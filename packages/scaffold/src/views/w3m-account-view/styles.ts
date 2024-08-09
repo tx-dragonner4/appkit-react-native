@@ -2,6 +2,13 @@ import { Spacing } from '@web3modal/ui-react-native';
 import { StyleSheet } from 'react-native';
 
 export default StyleSheet.create({
+  networkIcon: {
+    alignSelf: 'flex-start',
+    position: 'absolute',
+    zIndex: 1,
+    top: Spacing.l,
+    left: Spacing.l
+  },
   closeIcon: {
     alignSelf: 'flex-end',
     position: 'absolute',
@@ -9,13 +16,8 @@ export default StyleSheet.create({
     top: Spacing.l,
     right: Spacing.xl
   },
-  copyButton: {
-    marginLeft: Spacing['4xs']
-  },
-  networkButton: {
-    marginVertical: Spacing.xs
-  },
-  upgradeButton: {
+  accountPill: {
+    alignSelf: 'center',
     marginBottom: Spacing.s
   }
 });
