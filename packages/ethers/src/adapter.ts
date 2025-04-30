@@ -1,14 +1,13 @@
-import { formatEther, JsonRpcProvider } from 'ethers';
+import { formatEther, hexlify, isHexString, JsonRpcProvider, toUtf8Bytes } from 'ethers';
 import {
   EVMAdapter,
-  PresetsUtil,
   WalletConnector,
   type AppKitNetwork,
   type CaipAddress,
   type GetBalanceParams,
   type GetBalanceResponse,
-  type SignedTransaction,
-  type TransactionData,
+  type SignMessageParams,
+  type SignMessageResult,
   type TransactionReceipt
 } from '@reown/appkit-common-react-native';
 import { EthersHelpersUtil } from '@reown/appkit-scaffold-utils-react-native';
@@ -23,26 +22,40 @@ export class EthersAdapter extends EVMAdapter {
     });
   }
 
-  async signTransaction(tx: TransactionData): Promise<SignedTransaction> {
+  async signMessage(params: SignMessageParams): Promise<SignMessageResult> {
     if (!this.connector) throw new Error('No active connector');
 
-    return this.request('eth_signTransaction', [tx]) as Promise<SignedTransaction>;
+    const provider = this.connector.getProvider();
+    if (!provider) throw new Error('No active provider');
+
+    const { message, address } = params;
+
+    const hexMessage = isHexString(message) ? message : hexlify(toUtf8Bytes(message));
+
+    const signature = (await provider.request({
+      method: 'personal_sign',
+      params: [hexMessage, address]
+    })) as `0x${string}`;
+
+    return { signature };
   }
 
   async getBalance(params: GetBalanceParams): Promise<GetBalanceResponse> {
-    if (!this.connector) throw new Error('No active connector');
-    if (!params.network) throw new Error('No network provided');
+    const { network, address } = params;
 
-    const address = params.address || this.getAccounts()?.[0];
-    const network = params.network;
+    if (!this.connector) throw new Error('No active connector');
+    if (!network) throw new Error('No network provided');
+
+    const balanceAddress =
+      address || this.getAccounts()?.find(account => account.includes(network.id.toString()));
 
     let balance = { amount: '0.00', symbol: network.nativeCurrency.symbol || 'ETH' };
 
-    if (!address) {
+    if (!balanceAddress) {
       return Promise.resolve(balance);
     }
 
-    const account = address.split(':')[2];
+    const account = balanceAddress.split(':')[2];
 
     try {
       const jsonRpcProvider = new JsonRpcProvider(network.rpcUrls.default.http[0], {
@@ -59,14 +72,12 @@ export class EthersAdapter extends EVMAdapter {
 
       this.emit('balanceChanged', {
         namespace: this.getSupportedNamespace(),
-        address,
+        address: balanceAddress,
         balance
       });
 
       return balance;
     } catch (error) {
-      // console.error('EthersAdapter - getBalance', error);
-
       return balance;
     }
   }
@@ -78,33 +89,20 @@ export class EthersAdapter extends EVMAdapter {
     if (!provider) throw new Error('No active provider');
 
     try {
-      await provider.request({
-        method: 'wallet_switchEthereumChain',
-        params: [{ chainId: EthersHelpersUtil.numberToHexString(Number(network.id)) }] //TODO: check util
-      });
-
-      this.getBalance({ address: this.getAccounts()?.[0], network });
-
-      return;
+      return await provider.request(
+        {
+          method: 'wallet_switchEthereumChain',
+          params: [{ chainId: EthersHelpersUtil.numberToHexString(Number(network.id)) }] //TODO: check util
+        },
+        `${network.chainNamespace ?? 'eip155'}:${network.id}`
+      );
     } catch (switchError: any) {
       const message = switchError?.message as string;
       if (/(?<temp1>user rejected)/u.test(message?.toLowerCase())) {
         throw new Error('Chain is not supported');
       }
 
-      provider.request({
-        method: 'wallet_addEthereumChain',
-        params: [
-          {
-            chainId: EthersHelpersUtil.numberToHexString(Number(network.id)),
-            rpcUrls: network.rpcUrls,
-            chainName: network.name,
-            nativeCurrency: network.nativeCurrency,
-            blockExplorerUrls: network.blockExplorers,
-            iconUrls: [PresetsUtil.EIP155NetworkImageIds[network.id]]
-          }
-        ]
-      });
+      throw switchError;
     }
   }
 
