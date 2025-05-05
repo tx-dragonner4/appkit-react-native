@@ -109,11 +109,11 @@ export class EthersAdapter extends EVMAdapter {
     return EthersAdapter.supportedNamespace;
   }
 
-  override onChainChanged(chainId: string): void {
+  onChainChanged(chainId: string): void {
     this.emit('chainChanged', { chainId, namespace: this.getSupportedNamespace() });
   }
 
-  override onAccountsChanged(accounts: string[]): void {
+  onAccountsChanged(accounts: string[]): void {
     const _accounts = this.getAccounts();
     const shouldEmit = _accounts?.some(account => {
       const accountAddress = account.split(':')[2];

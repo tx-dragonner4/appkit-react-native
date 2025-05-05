@@ -22,6 +22,7 @@
     "crypto",
     "solana",
     "appkit",
+    "reown",
     "walletconnect",
     "react-native"
   ],
@@ -38,16 +39,14 @@
   },
   "dependencies": {
     "@reown/appkit-common-react-native": "1.2.3",
-    "@solana/web3.js": "1.98.2",
-    "bs58": "6.0.0"
+    "@solana/web3.js": "1.98.2"
   },
   "peerDependencies": {
     "@solana/web3.js": ">=1.90.0",
     "bs58": ">=6.0.0"
   },
   "devDependencies": {
-    "@solana/web3.js": "1.98.2",
-    "bs58": "6.0.0"
+    "@solana/web3.js": "1.98.2"
   },
   "react-native": "src/index.tsx"
 }
