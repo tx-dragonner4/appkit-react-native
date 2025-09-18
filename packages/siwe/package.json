@@ -43,7 +43,6 @@
   "dependencies": {
     "@reown/appkit-common-react-native": "2.0.0-alpha.5",
     "@reown/appkit-core-react-native": "2.0.0-alpha.5",
-    "@reown/appkit-ui-react-native": "2.0.0-alpha.5",
     "valtio": "2.1.5"
   },
   "peerDependencies": {
